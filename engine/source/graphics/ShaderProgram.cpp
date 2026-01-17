@@ -1,0 +1,40 @@
+#include "graphics/ShaderProgram.h"
+
+namespace eng
+{
+	ShaderProgram::ShaderProgram(GLint shaderProgramId) : m_shaderProgramId(shaderProgramId)
+	{
+	}
+
+	ShaderProgram::~ShaderProgram()
+	{
+		glDeleteProgram(m_shaderProgramId);
+	}
+
+	void ShaderProgram::Bind()
+	{
+		glUseProgram(m_shaderProgramId);
+	}
+
+	GLint ShaderProgram::GetUniformLocation(const std::string& name)
+	{
+		auto it = m_uniformLocationCache.find(name);
+		if (it != m_uniformLocationCache.end())
+		{
+			return it->second;
+		}
+
+		GLint location = glGetUniformLocation(m_shaderProgramId, name.c_str());
+		m_uniformLocationCache[name] = location;
+		return location;
+	}
+
+	void ShaderProgram::SetUniform(const std::string& name, float value)
+	{
+		auto location = GetUniformLocation(name);
+		glUniform1f(location, value);
+	}
+
+
+
+}
