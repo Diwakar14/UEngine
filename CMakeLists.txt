@@ -11,11 +11,15 @@ endif()
 
 project ("UEngine")
 
+include_directories(engine/thirdparty/glm-1.0.1)
+
 # Add source to this project's executable.
 set(PROJECT_SOURCE_FILES
   "source/main.cpp"
   "source/Game.h"
   "source/Game.cpp"
+  "source/TestObject.h"
+  "source/TestObject.cpp"
 )
 
 include_directories(engine/thirdparty/glew/include)
