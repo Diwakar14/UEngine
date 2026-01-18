@@ -11,11 +11,12 @@ bool Game::Init()
         layout (location = 1) in vec3 color;
 
         out vec3 vColor;
+        uniform vec2 uOffset;
 
         void main()
         {
             vColor = color;
-            gl_Position = vec4(position.x, position.y, position.z, 1.0);
+            gl_Position = vec4(position.x + uOffset.x, position.y+ uOffset.y, position.z, 1.0);
         }
     )";
 
@@ -68,7 +69,15 @@ void Game::Update(float deltaTime)
     if (input.IsKeyPressed(GLFW_KEY_A))
     {
         std::cout << "[A] button is pressed" << std::endl;
+        m_offsetX -= 0.001f;
     }
+    else if(input.IsKeyPressed(GLFW_KEY_D))
+    {
+        m_offsetX += 0.001f;
+    }
+
+
+    m_material.SetParam("uOffset", m_offsetX, m_offsetY);
 
     eng::RenderCommand command;
     command.material = &m_material;
