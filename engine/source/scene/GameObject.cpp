@@ -35,6 +35,11 @@ namespace eng
 
 	void GameObject::Update(float deltaTime)
 	{
+		for (auto& component : m_components)
+		{
+			component->Update(deltaTime);
+		}
+
 		for (auto it = m_children.begin(); it != m_children.end();)
 		{
 			if ((*it)->IsAlive())
@@ -47,6 +52,12 @@ namespace eng
 				it = m_children.erase(it);
 			}
 		}
+	}
+
+	void GameObject::AddComponent(Component* component)
+	{
+		m_components.emplace_back(component);
+		component->m_owner = this;
 	}
 
 	const glm::vec3 GameObject::GetPosition() const
@@ -83,10 +94,10 @@ namespace eng
 	{
 		glm::mat4 mat = glm::mat4(1.0f);
 
-		//Translate
+		// Translate
 		mat = glm::translate(mat, m_position);
 
-		//Rotation
+		// Rotation
 		mat = glm::rotate(mat, m_rotation.x, glm::vec3(1.0f, 0.0f, 0.0f));
 		mat = glm::rotate(mat, m_rotation.y, glm::vec3(0.0f, 1.0f, 0.0f));
 		mat = glm::rotate(mat, m_rotation.z, glm::vec3(0.0f, 0.0f, 1.0f));

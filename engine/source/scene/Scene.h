@@ -25,8 +25,12 @@ namespace eng
 		}
 
 		bool SetParent(GameObject* object, GameObject* parent);
+		void SetMainCamera(GameObject* object);
+		GameObject* GetMainCamera();
+
 
 	private:
 		std::vector <std::unique_ptr<GameObject>> m_objects;
+		GameObject* m_mainCamera = nullptr;
 	};
 }

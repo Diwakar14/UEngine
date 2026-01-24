@@ -31,6 +31,17 @@ namespace eng
 		return obj;
 	}
 
+    void Scene::SetMainCamera(GameObject* camera)
+    {
+        m_mainCamera = camera;
+    }
+
+    GameObject* Scene::GetMainCamera()
+    {
+        return m_mainCamera;
+    }
+
+
 	bool Scene::SetParent(GameObject* obj, GameObject* parent)
 	{
         bool result = false;
