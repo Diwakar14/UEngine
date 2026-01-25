@@ -4,6 +4,7 @@
 #include <memory>
 #include <glm/glm.hpp>
 #include <glm/mat4x4.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "scene/Component.h"
 
 namespace eng
@@ -40,8 +41,8 @@ namespace eng
 		const glm::vec3 GetPosition() const;
 		void SetPosition(const glm::vec3 position);
 
-		const glm::vec3 GetRotation() const;
-		void SetRotation(const glm::vec3 rotation);
+		const glm::quat GetRotation() const;
+		void SetRotation(const glm::quat rotation);
 
 		const glm::vec3 GetScale() const;
 		void SetScale(const glm::vec3 scale);
@@ -61,7 +62,7 @@ namespace eng
 		bool isAlive = true;
 
 		glm::vec3 m_position = glm::vec3(0.0f);
-		glm::vec3 m_rotation = glm::vec3(0.0f);
+		glm::quat m_rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
 		glm::vec3 m_scale = glm::vec3(0.5f);
 
 		friend class Scene;

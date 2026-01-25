@@ -6,6 +6,12 @@
 
 namespace eng
 {
+    bool GraphicsAPI::Init()
+    {
+        glEnable(GL_DEPTH_TEST);
+        return true;
+    }
+
 	std::shared_ptr<ShaderProgram> GraphicsAPI::CreateShaderProgram(const std::string& vertexSource, const std::string& fragmentSource)
 	{
         GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -115,7 +121,7 @@ namespace eng
     }
     void GraphicsAPI::ClearBuffer()
     {
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     }
 
 }

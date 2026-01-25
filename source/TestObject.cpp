@@ -43,16 +43,37 @@ TestObject::TestObject()
 
     std::vector<float> vertices =
     {
-        0.5f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
-        -0.5f, 0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
-        -0.5f, -0.5f, 0.0f, 0.0f,0.0f, 1.0f,
-        0.5f, -0.5f, 0.0f, 1.0f, 1.0f, 0.0f
+        0.5f, 0.5f, 0.5f, 1.0f, 0.0f, 0.0f,
+        -0.5f, 0.5f, 0.5f, 0.0f, 1.0f, 0.0f,
+        -0.5f, -0.5f, 0.5f, 0.0f,0.0f, 1.0f,
+        0.5f, -0.5f, 0.5f, 1.0f, 1.0f, 0.0f,
+
+        0.5f, 0.5f, -0.5f, 1.0f, 0.0f, 0.0f,
+        -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f,
+        -0.5f, -0.5f, -0.5f, 0.0f,0.0f, 1.0f,
+        0.5f, -0.5f, -0.5f, 1.0f, 1.0f, 0.0f
     };
 
     std::vector<unsigned int> indices =
     {
         0,1,2,
-        0,2,3
+        0,2,3,
+
+        4,5,1,
+        4,1,0,
+
+        4,0,3,
+        4,3,7,
+
+        1,5,6,
+        1,6,2,
+
+        3,2,6,
+        3,6,7,
+
+        4,7,6,
+        4,6,5
+
     };
 
     eng::VertexLayout layout;
@@ -71,6 +92,7 @@ void TestObject::Update(float deltaTime)
 {
     eng::GameObject::Update(deltaTime);
 
+#if 0
     auto& input = eng::Engine::GetInstance().GetInputManager();
     auto position = GetPosition();
     auto rotation = GetRotation();
@@ -102,5 +124,5 @@ void TestObject::Update(float deltaTime)
 
     SetPosition(position);
     SetRotation(rotation);
-
+#endif
 }
