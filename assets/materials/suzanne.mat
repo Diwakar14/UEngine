@@ -1,0 +1,17 @@
+{
+	"shader": 
+	{
+		"vertex": "shaders/basicVertex.glsl",
+		"fragment": "shaders/basicFragment.glsl"
+	},
+	"params":
+	{
+		"textures":
+		[
+			{
+				"name": "baseColorTexture",
+				"path": "models/suzanne/Suzanne_BaseColor.png"
+			}
+		]
+	}
+}

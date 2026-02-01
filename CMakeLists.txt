@@ -2,6 +2,8 @@
 # project specific logic here.
 #
 cmake_minimum_required (VERSION 3.8)
+set (CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 # Enable Hot Reload for MSVC compilers if supported.
 if (POLICY CMP0141)
@@ -20,10 +22,12 @@ set(PROJECT_SOURCE_FILES
   "source/Game.cpp"
   "source/TestObject.h"
   "source/TestObject.cpp"
+  "source/Player.h"
+  "source/Player.cpp"
 )
 
 include_directories(engine/thirdparty/glew/include)
-
+include_directories(engine/thirdparty/stb_image)
 
 # Add the application
 include_directories(source)

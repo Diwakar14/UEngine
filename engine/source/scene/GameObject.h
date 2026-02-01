@@ -9,6 +9,8 @@
 
 namespace eng
 {
+	class Scene;
+
 	class GameObject
 	{
 	public:
@@ -17,6 +19,8 @@ namespace eng
 		const std::string& GetName() const;
 		void SetName(const std::string& name);
 		GameObject* GetParent();
+		bool SetParent(GameObject* parent);
+		Scene* GetScene();
 
 		void AddComponent(Component* component);
 		template<typename T, typename = typename std::enable_if_t<std::is_base_of_v<Component, T>>>
@@ -38,8 +42,17 @@ namespace eng
 		void SetIsAlive(bool isAlive);
 		void MarkForDestroy();
 
+
+		bool IsActive() const;
+		void SetIsActive(bool isActive);
+
+		GameObject* FindChildByName(const std::string& name);
+
 		const glm::vec3 GetPosition() const;
 		void SetPosition(const glm::vec3 position);
+
+		const glm::vec3 GetWorldPosition() const;
+		void SetWorldPosition(const glm::vec3 position);
 
 		const glm::quat GetRotation() const;
 		void SetRotation(const glm::quat rotation);
@@ -50,6 +63,7 @@ namespace eng
 		glm::mat4 GetLocalTransform() const;
 		glm::mat4 GetWorldTransform() const;
 
+		static GameObject* LoadGLTF(const std::string& path);
 
 	protected:
 		GameObject() = default;
@@ -57,6 +71,7 @@ namespace eng
 	private:
 		std::string m_name;
 		GameObject* m_parent = nullptr;
+		Scene* m_scene = nullptr;
 		std::vector<std::unique_ptr<GameObject>> m_children;
 		std::vector<std::unique_ptr<Component>> m_components;
 		bool isAlive = true;
@@ -64,6 +79,8 @@ namespace eng
 		glm::vec3 m_position = glm::vec3(0.0f);
 		glm::quat m_rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
 		glm::vec3 m_scale = glm::vec3(0.5f);
+
+		bool m_isActive = true;
 
 		friend class Scene;
 	};

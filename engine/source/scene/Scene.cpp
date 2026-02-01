@@ -1,4 +1,5 @@
 #include "scene/Scene.h"
+#include "scene/components/LightComponent.h"
 
 namespace eng
 {
@@ -28,6 +29,7 @@ namespace eng
 		auto obj = new GameObject();
 		obj->SetName(name);
 		SetParent(obj, parent);
+        obj->m_scene = this;
 		return obj;
 	}
 
@@ -173,4 +175,32 @@ namespace eng
         return result;
 	}
 
+
+    std::vector<LightData> Scene::CollectLights()
+    {
+        std::vector<LightData> lights;
+        for (auto& light : m_objects)
+        {
+            CollectLightRecursive(light.get(), lights);
+        }
+
+        return lights;
+    }
+
+    void Scene::CollectLightRecursive(GameObject* obj, std::vector<LightData>& out)
+    {
+        if (auto lightComponent = obj->GetComponent<LightComponent>())
+        {
+            LightData data;
+            data.color = lightComponent->GetColor();
+            data.position = obj->GetWorldPosition();
+
+            out.push_back(data);
+        }
+
+        for (auto& child : obj->m_children)
+        {
+            CollectLightRecursive(child.get(), out);
+        }
+    }
 }

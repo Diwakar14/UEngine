@@ -14,7 +14,9 @@ namespace eng
 	{
 	public:
 		bool Init();
+		const std::shared_ptr<ShaderProgram>& GetDefaultShaderProgram();
 		std::shared_ptr<ShaderProgram> CreateShaderProgram(const std::string& vertexSource, const std::string& fragmentSource);
+		
 		void BindShaderProgram(ShaderProgram* shaderProgram);
 		void BindMaterial(Material* material);
 
@@ -26,6 +28,9 @@ namespace eng
 
 		void BindMesh(Mesh* mesh);
 		void DrawMesh(Mesh* mesh);
+
+	private:
+		std::shared_ptr<ShaderProgram> m_defautlShaderProgram;
 
 	};
 }

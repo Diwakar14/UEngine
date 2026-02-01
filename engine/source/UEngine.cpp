@@ -43,6 +43,8 @@ namespace eng
 
 		glm::vec2 currentPos(static_cast<float>(xpos), static_cast<float>(ypos));
 		inputManager.SetMousePositionCurrent(currentPos);
+
+		inputManager.SetMousePositionChanged(true);
 	}
 
 	Engine& Engine::GetInstance()
@@ -68,6 +70,9 @@ namespace eng
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+		glfwWindowHint(GLFW_SAMPLES, 4);
+
+		glEnable(GL_MULTISAMPLE);
 
 
 		m_window = glfwCreateWindow(width, height, "OpenGL", nullptr, nullptr);
@@ -82,6 +87,7 @@ namespace eng
 		glfwSetKeyCallback(m_window, keyCallback);
 		glfwSetMouseButtonCallback(m_window, mouseButtonCallback);
 		glfwSetCursorPosCallback(m_window, cursorPositionCallback);
+		glfwSetInputMode(m_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
 		glfwMakeContextCurrent(m_window);
 
@@ -93,6 +99,7 @@ namespace eng
 		}
 
 		m_graphicsAPI.Init();
+		m_physicsManager.Init();
 
 		return m_application->Init();
 	}
@@ -113,13 +120,14 @@ namespace eng
 			float deltaTime = std::chrono::duration<float>(now - m_lastTimePoint).count();
 			m_lastTimePoint = now;
 
+			m_physicsManager.Update(deltaTime);
 			m_application->Update(deltaTime);
 
 			m_graphicsAPI.SetClearColor(1.0f, 1.0f, 1.0f, 1.0f);
 			m_graphicsAPI.ClearBuffer();
 
 			CameraData cameraData;
-
+			std::vector<LightData> lights;
 
 			int width=0, height=0;
 			glfwGetWindowSize(m_window, &width, &height);
@@ -134,16 +142,20 @@ namespace eng
 					{
 						cameraData.viewMatrix = cameraComponent->GetViewMatrix();
 						cameraData.projectionMatrix = cameraComponent->GetProjectionMatrix(aspect);
+						cameraData.position = cameraObject->GetWorldPosition();
 					}
 				}
+
+				lights = m_currentScene->CollectLights();
 			}
 
-			m_renderQueue.Draw(m_graphicsAPI, cameraData);
+			m_renderQueue.Draw(m_graphicsAPI, cameraData, lights);
 
 			glfwSwapBuffers(m_window);
-			m_inputManager.SetMousePositionOld(m_inputManager.GetMousePositionCurrent());
 
-			_sleep(0);
+			m_inputManager.SetMousePositionChanged(false);
+
+			//_sleep(120);
 
 		}
 	}
@@ -154,7 +166,10 @@ namespace eng
 		{
 			m_application->Destroy();
 			m_application.reset();
+			glfwTerminate();
+			m_window = nullptr;
 		}
+
 	}
 
 	void Engine::SetApplication(Application* app)
@@ -179,6 +194,21 @@ namespace eng
 	RenderQueue& Engine::GetRenderQueue()
 	{
 		return m_renderQueue;
+	}
+
+	FileSystem& Engine::GetFileSystem()
+	{
+		return m_fileSystem;
+	}
+
+	TextureManager& Engine::GetTextureManager()
+	{
+		return m_textureManager;
+	}
+
+	PhysicsManager& Engine::GetPhysicsManager()
+	{
+		return m_physicsManager;
 	}
 
 	void Engine::SetScene(Scene* scene)

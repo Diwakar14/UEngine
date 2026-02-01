@@ -12,6 +12,83 @@ namespace eng
         return true;
     }
 
+    const std::shared_ptr<ShaderProgram>& GraphicsAPI::GetDefaultShaderProgram()
+    {
+        std::string vertexSource = R"(
+            #version 330 core
+            layout (location = 0) in vec3 position;
+            layout (location = 1) in vec3 color;
+            layout (location = 2) in vec2 uv;
+            layout (location = 3) in vec3 normal;
+
+            out vec2 vUV;
+            out vec3 vNormal;
+            out vec3 vFragPos;
+
+            uniform mat4 uModel;
+            uniform mat4 uView;
+            uniform mat4 uProjection;
+
+
+            void main()
+            {
+                vUV = uv;
+                vFragPos = vec3(uModel * vec4(position, 1.0));  
+                vNormal = mat3(transpose(inverse(uModel))) * normal;
+
+                gl_Position = uProjection * uView * uModel * vec4(position, 1.0);
+            }
+        )";
+
+        GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+        std::string fragmentSource = R"(
+            #version 330 core
+            out vec4 FragColor;
+
+            struct Light
+            {
+                vec3 color;
+                vec3 position;
+            };
+
+            uniform Light uLight;
+            uniform vec3 uCameraPos;
+
+            in vec2 vUV;
+            in vec3 vNormal;
+            in vec3 vFragPos;
+
+
+            uniform sampler2D baseColorTexture;
+
+
+            void main()
+            {
+                vec3 norm = normalize(vNormal);
+
+                // Diffuse
+                vec3 lightDirection = normalize(uLight.position - vFragPos);
+                float diff = max(dot(norm, lightDirection),0.0);
+                vec3 diffuse = diff * uLight.color;
+
+                // Specular
+                vec3 viewDir = normalize(uCameraPos - vFragPos);
+                vec3 reflectDir = reflect(-lightDirection, norm);
+                float spec = pow(max(dot(viewDir, reflectDir), 0.0),32.0);
+                float specStrength = 0.5;
+                vec3 specular = specStrength * spec * uLight.color;
+                vec3 result = diffuse + specular;
+
+                vec4 texColor = texture(baseColorTexture, vUV);
+                FragColor = texColor * vec4(result, 1.0);
+            }
+        )";
+        
+        m_defautlShaderProgram = CreateShaderProgram(vertexSource, fragmentSource);
+
+        return m_defautlShaderProgram;
+    }
+
 	std::shared_ptr<ShaderProgram> GraphicsAPI::CreateShaderProgram(const std::string& vertexSource, const std::string& fragmentSource)
 	{
         GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -119,6 +196,7 @@ namespace eng
     {
         glClearColor(r, g, b, a);
     }
+
     void GraphicsAPI::ClearBuffer()
     {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

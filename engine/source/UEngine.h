@@ -3,9 +3,12 @@
 #include <chrono>
 
 #include "graphics/GraphicsAPI.h"
+#include "graphics/Texture.h"
 #include "input/InputManager.h"
 #include "render/RenderQueue.h"
 #include "scene/Scene.h"
+#include "io/FileSystem.h"
+#include "physics/PhysicsManager.h"
 
 struct GLFWwindow;
 namespace eng
@@ -33,6 +36,9 @@ namespace eng
 		InputManager& GetInputManager();
 		GraphicsAPI& GetGraphicsAPI();
 		RenderQueue& GetRenderQueue();
+		FileSystem& GetFileSystem();
+		TextureManager& GetTextureManager();
+		PhysicsManager& GetPhysicsManager();
 
 		void SetScene(Scene* scene);
 		Scene* GetScene();
@@ -45,5 +51,8 @@ namespace eng
 		GraphicsAPI m_graphicsAPI;
 		RenderQueue m_renderQueue;
 		std::unique_ptr<Scene> m_currentScene;
+		FileSystem m_fileSystem;
+		TextureManager m_textureManager;
+		PhysicsManager m_physicsManager;
 	};
 }

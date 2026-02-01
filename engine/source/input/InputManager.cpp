@@ -60,4 +60,14 @@ namespace eng
         return m_mousePositionCurrent;
     }
 
+    void InputManager::SetMousePositionChanged(bool value)
+    {
+        m_mousePositionChanged = value;
+    }
+
+    bool InputManager::GetMousePositionChanged()
+    {
+        return m_mousePositionChanged;
+    }
+
 }

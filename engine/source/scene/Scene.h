@@ -1,5 +1,7 @@
 #pragma once
 #include "scene/GameObject.h"
+#include "Common.h"
+
 #include <vector>
 #include <string>
 #include <memory>
@@ -20,6 +22,7 @@ namespace eng
 		{
 			auto obj = new T();
 			obj->SetName(name);
+			obj->m_scene = this;
 			SetParent(obj, parent);
 			return obj;
 		}
@@ -27,8 +30,10 @@ namespace eng
 		bool SetParent(GameObject* object, GameObject* parent);
 		void SetMainCamera(GameObject* object);
 		GameObject* GetMainCamera();
+		std::vector<LightData> CollectLights();
 
-
+	private:
+		void CollectLightRecursive(GameObject* obj, std::vector<LightData>& out);
 	private:
 		std::vector <std::unique_ptr<GameObject>> m_objects;
 		GameObject* m_mainCamera = nullptr;
