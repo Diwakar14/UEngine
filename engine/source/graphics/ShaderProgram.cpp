@@ -19,7 +19,7 @@ namespace eng
 		m_currentTextureUnit = 0;
 	}
 
-	GLint ShaderProgram::GetUniformLocation(const std::string& name)
+	GLint ShaderProgram::GetUniformLocation(const std::string &name)
 	{
 		auto it = m_uniformLocationCache.find(name);
 		if (it != m_uniformLocationCache.end())
@@ -32,31 +32,47 @@ namespace eng
 		return location;
 	}
 
-	void ShaderProgram::SetUniform(const std::string& name, float value)
+	void ShaderProgram::SetUniform(const std::string &name, float value)
 	{
 		auto location = GetUniformLocation(name);
 		glUniform1f(location, value);
 	}
 
-	void ShaderProgram::SetUniform(const std::string& name, float v0, float v1)
+	void ShaderProgram::SetUniform(const std::string &name, float v0, float v1)
 	{
 		auto location = GetUniformLocation(name);
 		glUniform2f(location, v0, v1);
 	}
 
-	void ShaderProgram::SetUniform(const std::string& name, glm::mat4& mat)
+	void ShaderProgram::SetUniform(const std::string &name, glm::mat4 &mat)
 	{
 		auto location = GetUniformLocation(name);
 		glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(mat));
 	}
 
-	void ShaderProgram::SetUniform(const std::string& name, const glm::vec3& value)
+	void ShaderProgram::SetUniform(const std::string &name, const glm::vec3 &value)
 	{
 		auto location = GetUniformLocation(name);
 		glUniform3fv(location, 1, glm::value_ptr(value));
 	}
 
-	void ShaderProgram::SetTexture(const std::string& name, Texture* texture)
+	void ShaderProgram::SetUniform(const std::string &name, const std::vector<glm::mat4> &mats)
+	{
+		auto location = GetUniformLocation(name);
+		if (location < 0)
+		{
+			// Try array base name (e.g. "uBones[0]") if plain name not found
+			auto altLoc = GetUniformLocation(name + std::string("[0]"));
+			if (altLoc < 0 || mats.empty())
+				return;
+			location = altLoc;
+		}
+		if (mats.empty())
+			return;
+		glUniformMatrix4fv(location, static_cast<GLsizei>(mats.size()), GL_FALSE, reinterpret_cast<const float *>(mats.data()));
+	}
+
+	void ShaderProgram::SetTexture(const std::string &name, Texture *texture)
 	{
 		auto location = GetUniformLocation(name);
 
@@ -65,6 +81,5 @@ namespace eng
 		glUniform1i(location, m_currentTextureUnit);
 		++m_currentTextureUnit;
 	}
-
 
 }

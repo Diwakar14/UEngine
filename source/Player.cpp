@@ -5,13 +5,12 @@
 void Player::Init()
 {
     AddComponent(new eng::CameraComponent());
-    SetPosition(glm::vec3(0.0f, 0.0f, 0.0f));
+    SetPosition(glm::vec3(0.0f, -5.0f, 0.0f));
     AddComponent(new eng::PlayerControllerComponent());
 
-    auto gun = eng::GameObject::LoadGLTF("models/sten_gunmachine/scene.gltf");
+    auto gun = eng::GameObject::LoadGLTF("models/sniper_animated/scene.gltf");
     gun->SetParent(this);
-    gun->SetPosition(glm::vec3(0.75f, -0.5f, -0.75f));
-    gun->SetScale(glm::vec3(-1.0f, 1.0f, 1.0f));
+    gun->SetPosition(glm::vec3(-1.5f, 1.5f, 1.75f));
 
     if (auto anim = gun->GetComponent<eng::AnimationComponent>())
     {
@@ -25,7 +24,7 @@ void Player::Init()
             fire->SetIsActive(false);
         }
 
-        anim->Play("shoot", false);
+        anim->Play("allanims", false);
     }
     m_animationComponent = gun->GetComponent<eng::AnimationComponent>();
 }

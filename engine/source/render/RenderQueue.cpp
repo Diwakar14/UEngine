@@ -30,6 +30,12 @@ namespace eng
 				shaderProgram->SetUniform("uLight.position", light.position);
 			}
 
+			// Upload bone matrices if present
+			if (!command.bones.empty())
+			{
+				shaderProgram->SetUniform("uBones", command.bones);
+			}
+
 			graphicsAPI.BindMesh(command.mesh);
 			graphicsAPI.DrawMesh(command.mesh);
 		}

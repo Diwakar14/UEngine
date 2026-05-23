@@ -6,6 +6,7 @@
 #include "render/Mesh.h"
 #include "scene/components/MeshComponent.h"
 #include "scene/components/AnimationComponent.h"
+#include "scene/components/SkinComponent.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/glm.hpp>
@@ -13,27 +14,29 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/matrix_decompose.hpp>
 
+#include <unordered_map>
+
 #define CGLTF_IMPLEMENTATION
 #include <cgltf.h>
 
 namespace eng
 {
-	const std::string& GameObject::GetName() const
-	{
-		return m_name;
-	}
+    const std::string &GameObject::GetName() const
+    {
+        return m_name;
+    }
 
-	void GameObject::SetName(const std::string& name)
-	{
-		m_name = name;
-	}
+    void GameObject::SetName(const std::string &name)
+    {
+        m_name = name;
+    }
 
-	GameObject* GameObject::GetParent()
-	{
-		return m_parent;
-	}
+    GameObject *GameObject::GetParent()
+    {
+        return m_parent;
+    }
 
-    bool GameObject::SetParent(GameObject* parent)
+    bool GameObject::SetParent(GameObject *parent)
     {
         if (!m_scene)
         {
@@ -43,20 +46,20 @@ namespace eng
         return m_scene->SetParent(this, parent);
     }
 
-    Scene* GameObject::GetScene()
+    Scene *GameObject::GetScene()
     {
         return m_scene;
     }
 
-	bool GameObject::IsAlive() const
-	{
-		return isAlive;
-	}
+    bool GameObject::IsAlive() const
+    {
+        return isAlive;
+    }
 
-	void GameObject::SetIsAlive(bool isAlive)
-	{
-		isAlive = isAlive;
-	}
+    void GameObject::SetIsAlive(bool isAlive)
+    {
+        isAlive = isAlive;
+    }
 
     bool GameObject::IsActive() const
     {
@@ -68,57 +71,57 @@ namespace eng
         m_isActive = isActive;
     }
 
-	void GameObject::MarkForDestroy()
-	{
-		isAlive = false;
-	}
+    void GameObject::MarkForDestroy()
+    {
+        isAlive = false;
+    }
 
-	void GameObject::Update(float deltaTime)
-	{
+    void GameObject::Update(float deltaTime)
+    {
         if (!m_isActive)
         {
             return;
         }
 
-		for (auto& component : m_components)
-		{
-			component->Update(deltaTime);
-		}
+        for (auto &component : m_components)
+        {
+            component->Update(deltaTime);
+        }
 
-		for (auto it = m_children.begin(); it != m_children.end();)
-		{
-			if ((*it)->IsAlive())
-			{
-				(*it)->Update(deltaTime);
-				++it;
-			}
-			else 
-			{
-				it = m_children.erase(it);
-			}
-		}
-	}
+        for (auto it = m_children.begin(); it != m_children.end();)
+        {
+            if ((*it)->IsAlive())
+            {
+                (*it)->Update(deltaTime);
+                ++it;
+            }
+            else
+            {
+                it = m_children.erase(it);
+            }
+        }
+    }
 
-	void GameObject::AddComponent(Component* component)
-	{
+    void GameObject::AddComponent(Component *component)
+    {
         if (!component)
         {
             return;
         }
 
-		m_components.emplace_back(component);
-		component->m_owner = this;
+        m_components.emplace_back(component);
+        component->m_owner = this;
         component->Init();
-	}
+    }
 
-    GameObject* GameObject::FindChildByName(const std::string& name)
+    GameObject *GameObject::FindChildByName(const std::string &name)
     {
         if (m_name == name)
         {
             return this;
         }
 
-        for (auto& child : m_children)
+        for (auto &child : m_children)
         {
             if (auto res = child->FindChildByName(name))
             {
@@ -129,78 +132,80 @@ namespace eng
         return nullptr;
     }
 
-	const glm::vec3 GameObject::GetPosition() const
-	{
-		return m_position;
-	};
+    const glm::vec3 GameObject::GetPosition() const
+    {
+        return m_position;
+    };
 
-	void GameObject::SetPosition(const glm::vec3 position)
-	{
-		m_position = position;
-	}
+    void GameObject::SetPosition(const glm::vec3 position)
+    {
+        m_position = position;
+    }
 
-	const glm::vec3 GameObject::GetWorldPosition() const
-	{
-		glm::vec4 hom = GetWorldTransform() * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
-		return glm::vec3(hom) / hom.w;
-	}
+    const glm::vec3 GameObject::GetWorldPosition() const
+    {
+        glm::vec4 hom = GetWorldTransform() * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
+        return glm::vec3(hom) / hom.w;
+    }
 
-	void GameObject::SetWorldPosition(const glm::vec3 position)
-	{
+    void GameObject::SetWorldPosition(const glm::vec3 position)
+    {
+    }
 
-	}
+    const glm::quat GameObject::GetRotation() const
+    {
+        return m_rotation;
+    }
 
-	const glm::quat GameObject::GetRotation() const
-	{
-		return m_rotation;
-	}
+    void GameObject::SetRotation(const glm::quat rotation)
+    {
+        m_rotation = rotation;
+    }
 
-	void GameObject::SetRotation(const glm::quat rotation)
-	{
-		m_rotation = rotation;
-	}
+    const glm::vec3 GameObject::GetScale() const
+    {
+        return m_scale;
+    }
 
-	const glm::vec3 GameObject::GetScale() const
-	{
-		return m_scale;
-	}
+    void GameObject::SetScale(const glm::vec3 scale)
+    {
+        m_scale = scale;
+    }
 
-	void GameObject::SetScale(const glm::vec3 scale)
-	{
-		m_scale = scale;
-	}
+    glm::mat4 GameObject::GetLocalTransform() const
+    {
+        glm::mat4 mat = glm::mat4(1.0f);
 
-	glm::mat4 GameObject::GetLocalTransform() const
-	{
-		glm::mat4 mat = glm::mat4(1.0f);
+        // Translate
+        mat = glm::translate(mat, m_position);
 
-		// Translate
-		mat = glm::translate(mat, m_position);
+        // Rotation
+        mat = mat * glm::mat4_cast(m_rotation);
 
-		// Rotation
-		mat = mat * glm::mat4_cast(m_rotation);
+        // Scale
+        mat = glm::scale(mat, m_scale);
 
-		// Scale
-		mat = glm::scale(mat, m_scale);
+        return mat;
+    }
 
-		return mat;
-	}
+    glm::mat4 GameObject::GetWorldTransform() const
+    {
+        if (m_parent)
+        {
+            return m_parent->GetWorldTransform() * GetLocalTransform();
+        }
+        else
+        {
+            return GetLocalTransform();
+        }
+    }
 
-	glm::mat4 GameObject::GetWorldTransform() const
-	{
-		if (m_parent)
-		{
-			return m_parent->GetWorldTransform() * GetLocalTransform();
-		}
-		else
-		{
-			return GetLocalTransform();
-		}
-	}
-
-    void ParseGLTFNode(cgltf_node* node, GameObject* parent, const std::filesystem::path& folder)
+    void ParseGLTFNode(cgltf_node *node, GameObject *parent, const std::filesystem::path &folder, std::unordered_map<cgltf_node *, GameObject *> &nodeMap)
     {
         auto object = parent->GetScene()->CreateObject(node->name, parent);
+
+        // Record mapping for later skinning setup
+        nodeMap[node] = object;
 
         if (node->has_matrix)
         {
@@ -219,23 +224,23 @@ namespace eng
             if (node->has_translation)
             {
                 object->SetPosition(glm::vec3(node->translation[0],
-                    node->translation[1],
-                    node->translation[2]));
+                                              node->translation[1],
+                                              node->translation[2]));
             }
 
             if (node->has_rotation)
             {
                 object->SetRotation(glm::quat(node->rotation[3],
-                    node->rotation[0],
-                    node->rotation[1],
-                    node->rotation[2]));
+                                              node->rotation[0],
+                                              node->rotation[1],
+                                              node->rotation[2]));
             }
 
             if (node->has_scale)
             {
                 object->SetScale(glm::vec3(node->scale[0],
-                    node->scale[1],
-                    node->scale[2]));
+                                           node->scale[1],
+                                           node->scale[2]));
             }
         }
 
@@ -243,31 +248,31 @@ namespace eng
         {
             for (cgltf_size pi = 0; pi < node->mesh->primitives_count; ++pi)
             {
-                auto& primitive = node->mesh->primitives[pi];
+                auto &primitive = node->mesh->primitives[pi];
                 if (primitive.type != cgltf_primitive_type_triangles)
                 {
                     continue;
                 }
 
-                auto readFloats = [](const cgltf_accessor* acc, cgltf_size i, float* out, int n)
-                    {
-                        std::fill(out, out + n, 0.0f);
-                        return cgltf_accessor_read_float(acc, i, out, n) == 1;
-                    };
+                auto readFloats = [](const cgltf_accessor *acc, cgltf_size i, float *out, int n)
+                {
+                    std::fill(out, out + n, 0.0f);
+                    return cgltf_accessor_read_float(acc, i, out, n) == 1;
+                };
 
-                auto readIndex = [](const cgltf_accessor* acc, cgltf_size i)
-                    {
-                        cgltf_uint out = 0;
-                        cgltf_bool ok = cgltf_accessor_read_uint(acc, i, &out, 1);
-                        return ok ? static_cast<uint32_t>(out) : 0;
-                    };
+                auto readIndex = [](const cgltf_accessor *acc, cgltf_size i)
+                {
+                    cgltf_uint out = 0;
+                    cgltf_bool ok = cgltf_accessor_read_uint(acc, i, &out, 1);
+                    return ok ? static_cast<uint32_t>(out) : 0;
+                };
 
                 VertexLayout vertexLayout;
-                cgltf_accessor* accessors[4] = { nullptr, nullptr, nullptr };
+                cgltf_accessor *accessors[6] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
 
                 for (cgltf_size ai = 0; ai < primitive.attributes_count; ++ai)
                 {
-                    auto& attr = primitive.attributes[ai];
+                    auto &attr = primitive.attributes[ai];
                     auto acc = attr.data;
                     if (!acc)
                     {
@@ -315,6 +320,23 @@ namespace eng
                         element.size = 3;
                     }
                     break;
+                    case cgltf_attribute_type_joints:
+                    {
+                        // JOINTS_0, usually up to 4 components (ints)
+                        accessors[VertexElement::JointsIndex] = acc;
+                        element.index = VertexElement::JointsIndex;
+                        element.size = 4;
+                        element.type = GL_FLOAT; // we'll store as floats for shader convenience
+                    }
+                    break;
+                    case cgltf_attribute_type_weights:
+                    {
+                        accessors[VertexElement::WeightsIndex] = acc;
+                        element.index = VertexElement::WeightsIndex;
+                        element.size = 4;
+                        element.type = GL_FLOAT;
+                    }
+                    break;
                     default:
                         continue;
                     }
@@ -338,7 +360,7 @@ namespace eng
 
                 for (cgltf_size vi = 0; vi < vertexCount; ++vi)
                 {
-                    for (auto& el : vertexLayout.elements)
+                    for (auto &el : vertexLayout.elements)
                     {
                         if (!accessors[el.index])
                         {
@@ -346,8 +368,21 @@ namespace eng
                         }
 
                         auto index = (vi * vertexLayout.stride + el.offset) / sizeof(float);
-                        float* outData = &vertices[index];
-                        readFloats(accessors[el.index], vi, outData, el.size);
+                        float *outData = &vertices[index];
+                        if (el.index == VertexElement::JointsIndex)
+                        {
+                            // Read integer joint indices and store as floats
+                            cgltf_uint jdata[4] = {0, 0, 0, 0};
+                            cgltf_accessor_read_uint(accessors[el.index], vi, jdata, el.size);
+                            for (unsigned k = 0; k < el.size; ++k)
+                            {
+                                outData[k] = static_cast<float>(jdata[k]);
+                            }
+                        }
+                        else
+                        {
+                            readFloats(accessors[el.index], vi, outData, el.size);
+                        }
                     }
                 }
 
@@ -409,61 +444,60 @@ namespace eng
 
         for (cgltf_size ci = 0; ci < node->children_count; ++ci)
         {
-            ParseGLTFNode(node->children[ci], object, folder);
+            ParseGLTFNode(node->children[ci], object, folder, nodeMap);
         }
     }
 
-    auto ReadScalar = [](cgltf_accessor* acc, cgltf_size index)
+    auto ReadScalar = [](cgltf_accessor *acc, cgltf_size index)
+    {
+        float res = 0.0f;
+        cgltf_accessor_read_float(acc, index, &res, 1);
+        return res;
+    };
+
+    auto ReadVec3 = [](cgltf_accessor *acc, cgltf_size index)
+    {
+        glm::vec3 res;
+        cgltf_accessor_read_float(acc, index, glm::value_ptr(res), 3);
+        return res;
+    };
+
+    auto ReadQuat = [](cgltf_accessor *acc, cgltf_size index)
+    {
+        float res[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+        cgltf_accessor_read_float(acc, index, res, 4);
+        return glm::quat(res[3], res[0], res[1], res[2]);
+    };
+
+    auto ReadTimes = [](cgltf_accessor *acc, std::vector<float> &outTimes)
+    {
+        outTimes.resize(acc->count);
+        for (cgltf_size i = 0; i < acc->count; ++i)
         {
-            float res = 0.0f;
-            cgltf_accessor_read_float(acc, index, &res, 1);
-            return res;
-        };
+            outTimes[i] = ReadScalar(acc, i);
+        }
+    };
 
-    auto ReadVec3 = [](cgltf_accessor* acc, cgltf_size index)
+    auto ReadOutputVec3 = [](cgltf_accessor *acc, std::vector<glm::vec3> &outValues)
+    {
+        outValues.resize(acc->count);
+        for (cgltf_size i = 0; i < acc->count; ++i)
         {
-            glm::vec3 res;
-            cgltf_accessor_read_float(acc, index, glm::value_ptr(res), 3);
-            return res;
-        };
+            outValues[i] = ReadVec3(acc, i);
+        }
+    };
 
-    auto ReadQuat = [](cgltf_accessor* acc, cgltf_size index)
+    auto ReadOutputQuat = [](cgltf_accessor *acc, std::vector<glm::quat> &outValues)
+    {
+        outValues.resize(acc->count);
+        for (cgltf_size i = 0; i < acc->count; ++i)
         {
-            float res[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-            cgltf_accessor_read_float(acc, index, res, 4);
-            return glm::quat(res[3], res[0], res[1], res[2]);
-        };
+            outValues[i] = ReadQuat(acc, i);
+        }
+    };
 
-    auto ReadTimes = [](cgltf_accessor* acc, std::vector<float>& outTimes)
-        {
-            outTimes.resize(acc->count);
-            for (cgltf_size i = 0; i < acc->count; ++i)
-            {
-                outTimes[i] = ReadScalar(acc, i);
-            }
-        };
-
-    auto ReadOutputVec3 = [](cgltf_accessor* acc, std::vector<glm::vec3>& outValues)
-        {
-            outValues.resize(acc->count);
-            for (cgltf_size i = 0; i < acc->count; ++i)
-            {
-                outValues[i] = ReadVec3(acc, i);
-            }
-        };
-
-    auto ReadOutputQuat = [](cgltf_accessor* acc, std::vector<glm::quat>& outValues)
-        {
-            outValues.resize(acc->count);
-            for (cgltf_size i = 0; i < acc->count; ++i)
-            {
-                outValues[i] = ReadQuat(acc, i);
-            }
-        };
-
-
-	GameObject* GameObject::LoadGLTF(const std::string& path)
-	{
+    GameObject *GameObject::LoadGLTF(const std::string &path)
+    {
         auto contents = Engine::GetInstance().GetFileSystem().LoadAssetFileText(path);
         if (contents.empty())
         {
@@ -471,7 +505,7 @@ namespace eng
         }
 
         cgltf_options options = {};
-        cgltf_data* data = nullptr;
+        cgltf_data *data = nullptr;
 
         cgltf_result res = cgltf_parse(&options, contents.data(), contents.size(), &data);
         if (res != cgltf_result_success)
@@ -493,42 +527,95 @@ namespace eng
         auto resultObject = Engine::GetInstance().GetScene()->CreateObject("Result");
         auto scene = &data->scenes[0];
 
+        std::unordered_map<cgltf_node *, GameObject *> nodeMap;
         for (cgltf_size i = 0; i < scene->nodes_count; ++i)
         {
             auto node = scene->nodes[i];
-            ParseGLTFNode(node, resultObject, relativeFolderPath);
+            ParseGLTFNode(node, resultObject, relativeFolderPath, nodeMap);
+        }
+
+        // Setup skins (skeletons)
+        for (auto &kv : nodeMap)
+        {
+            auto cgNode = kv.first;
+            auto go = kv.second;
+            if (!cgNode->skin)
+            {
+                continue;
+            }
+
+            auto skin = cgNode->skin;
+
+            // Avoid duplicate skins: attach to the node that references it
+            if (go->GetComponent<SkinComponent>())
+            {
+                continue;
+            }
+
+            std::vector<GameObject *> joints;
+            std::vector<glm::mat4> inverseBind;
+
+            for (cgltf_size j = 0; j < skin->joints_count; ++j)
+            {
+                cgltf_node *jointNode = skin->joints[j];
+                auto it = nodeMap.find(jointNode);
+                if (it != nodeMap.end())
+                {
+                    joints.push_back(it->second);
+                }
+                else
+                {
+                    joints.push_back(nullptr);
+                }
+            }
+
+            if (skin->inverse_bind_matrices)
+            {
+                auto acc = skin->inverse_bind_matrices;
+                for (cgltf_size j = 0; j < acc->count; ++j)
+                {
+                    float tmp[16];
+                    cgltf_accessor_read_float(acc, j, tmp, 16);
+                    inverseBind.push_back(glm::make_mat4(tmp));
+                }
+            }
+
+            // Attach skin component
+            auto skinComp = new SkinComponent();
+            skinComp->SetSkin(joints, inverseBind);
+            go->AddComponent(skinComp);
         }
 
         std::vector<std::shared_ptr<AnimationClip>> clips;
         for (cgltf_size ai = 0; ai < data->animations_count; ++ai)
         {
-            auto& anim = data->animations[ai];
+            auto &anim = data->animations[ai];
 
             auto clip = std::make_shared<AnimationClip>();
             clip->name = anim.name ? anim.name : "noname";
             clip->duration = 0.0f;
 
-            std::unordered_map<cgltf_node*, size_t> trackIndexOf;
+            std::unordered_map<cgltf_node *, size_t> trackIndexOf;
 
-            auto GetOrCreateTrack = [&](cgltf_node* node) -> TransformTrack&
+            auto GetOrCreateTrack = [&](cgltf_node *node) -> TransformTrack &
+            {
+                auto it = trackIndexOf.find(node);
+                if (it != trackIndexOf.end())
                 {
-                    auto it = trackIndexOf.find(node);
-                    if (it != trackIndexOf.end())
-                    {
-                        return clip->tracks[it->second];
-                    }
+                    return clip->tracks[it->second];
+                }
 
-                    TransformTrack track;
-                    track.targetName = node->name;
-                    clip->tracks.push_back(track);
-                    size_t idx = clip->tracks.size() - 1;
-                    trackIndexOf[node] = idx;
-                    return clip->tracks[idx];
-                };
+                TransformTrack track;
+                track.targetName = node->name;
+                clip->tracks.push_back(track);
+                size_t idx = clip->tracks.size() - 1;
+                trackIndexOf[node] = idx;
+                return clip->tracks[idx];
+            };
 
             for (cgltf_size ci = 0; ci < anim.channels_count; ++ci)
             {
-                auto& channel = anim.channels[ci];
+                auto &channel = anim.channels[ci];
                 auto sampler = channel.sampler;
 
                 if (!channel.target_node || !sampler || !sampler->input || !sampler->output)
@@ -539,7 +626,7 @@ namespace eng
                 std::vector<float> times;
                 ReadTimes(sampler->input, times);
 
-                auto& track = GetOrCreateTrack(channel.target_node);
+                auto &track = GetOrCreateTrack(channel.target_node);
 
                 switch (channel.target_path)
                 {
@@ -593,7 +680,7 @@ namespace eng
         {
             auto animComp = new AnimationComponent();
             resultObject->AddComponent(animComp);
-            for (auto& clip : clips)
+            for (auto &clip : clips)
             {
                 animComp->RegisterClip(clip->name, clip);
             }
@@ -602,5 +689,5 @@ namespace eng
         cgltf_free(data);
 
         return resultObject;
-	}
+    }
 }

@@ -4,7 +4,7 @@
 
 int main()
 {
-	std::cout << "UEngine";
+	std::cout << "UEngine " << std::endl;
 
 	Game* game = new Game();
 	eng::Engine& engine = eng::Engine::GetInstance();

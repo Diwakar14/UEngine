@@ -3,8 +3,8 @@
 
 namespace eng
 {
-	void AnimationComponent::Update(float deltaTime)
-	{
+    void AnimationComponent::Update(float deltaTime)
+    {
         if (!m_clip)
         {
             return;
@@ -31,13 +31,13 @@ namespace eng
             }
         }
 
-        for (auto& binding : m_bindings)
+        for (auto &binding : m_bindings)
         {
-            auto& obj = binding.first;
-            auto& trackIndices = binding.second->trackIndices;
+            auto &obj = binding.first;
+            auto &trackIndices = binding.second->trackIndices;
             for (auto i : trackIndices)
             {
-                auto& track = m_clip->tracks[i];
+                auto &track = m_clip->tracks[i];
                 if (!track.positions.empty())
                 {
                     auto pos = Interpolate(track.positions, m_time);
@@ -55,21 +55,21 @@ namespace eng
                 }
             }
         }
-	}
+    }
 
-	void AnimationComponent::SetClip(AnimationClip* clip)
-	{
+    void AnimationComponent::SetClip(AnimationClip *clip)
+    {
         m_clip = clip;
         BuildBindings();
-	}
+    }
 
-	void AnimationComponent::RegisterClip(const std::string& name, const std::shared_ptr<AnimationClip>& clip)
-	{
+    void AnimationComponent::RegisterClip(const std::string &name, const std::shared_ptr<AnimationClip> &clip)
+    {
         m_clips[name] = clip;
-	}
+    }
 
-	void AnimationComponent::Play(const std::string& name, bool loop)
-	{
+    void AnimationComponent::Play(const std::string &name, bool loop)
+    {
         if (m_clip && m_clip->name == name)
         {
             m_time = 0.0f;
@@ -87,15 +87,15 @@ namespace eng
                 m_Looping = loop;
             }
         }
-	}
+    }
 
     bool AnimationComponent::IsPlaying()
     {
         return m_isPlaying;
     }
 
-	void AnimationComponent::BuildBindings()
-	{
+    void AnimationComponent::BuildBindings()
+    {
         m_bindings.clear();
         if (!m_clip)
         {
@@ -104,7 +104,7 @@ namespace eng
 
         for (size_t i = 0; i < m_clip->tracks.size(); ++i)
         {
-            auto& track = m_clip->tracks[i];
+            auto &track = m_clip->tracks[i];
             auto targetObject = m_owner->FindChildByName(track.targetName);
             if (targetObject)
             {
@@ -122,10 +122,10 @@ namespace eng
                 }
             }
         }
-	}
+    }
 
-	glm::vec3 AnimationComponent::Interpolate(const std::vector<KeyFrameVec3>& keys, float time)
-	{
+    glm::vec3 AnimationComponent::Interpolate(const std::vector<KeyFrameVec3> &keys, float time)
+    {
         if (keys.empty())
         {
             return glm::vec3(0.0f);
@@ -169,12 +169,13 @@ namespace eng
         }
 
         return keys.back().value;
-	}
+    }
 
-	glm::quat AnimationComponent::Interpolate(const std::vector<KeyFrameQuat>& keys, float time)
-	{
+    glm::quat AnimationComponent::Interpolate(const std::vector<KeyFrameQuat> &keys, float time)
+    {
         if (keys.empty())
         {
+            // return glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
             return glm::vec3(0.0f);
         }
 
@@ -216,5 +217,5 @@ namespace eng
         }
 
         return keys.back().value;
-	}
+    }
 }

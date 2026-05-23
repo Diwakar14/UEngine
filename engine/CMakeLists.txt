@@ -58,6 +58,8 @@ set(PROJECT_SOURCE_FILES
   "source/scene/components/LightComponent.cpp"
   "source/scene/components/AnimationComponent.h"
   "source/scene/components/AnimationComponent.cpp"
+  "source/scene/components/SkinComponent.h"
+  "source/scene/components/SkinComponent.cpp"
   "source/scene/components/PhysicsComponent.h"
   "source/scene/components/PhysicsComponent.cpp"
   "source/io/FileSystem.cpp"

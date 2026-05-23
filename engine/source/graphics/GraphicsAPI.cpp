@@ -12,7 +12,7 @@ namespace eng
         return true;
     }
 
-    const std::shared_ptr<ShaderProgram>& GraphicsAPI::GetDefaultShaderProgram()
+    const std::shared_ptr<ShaderProgram> &GraphicsAPI::GetDefaultShaderProgram()
     {
         std::string vertexSource = R"(
             #version 330 core
@@ -20,6 +20,8 @@ namespace eng
             layout (location = 1) in vec3 color;
             layout (location = 2) in vec2 uv;
             layout (location = 3) in vec3 normal;
+            layout (location = 4) in vec4 joints;
+            layout (location = 5) in vec4 weights;
 
             out vec2 vUV;
             out vec3 vNormal;
@@ -28,15 +30,51 @@ namespace eng
             uniform mat4 uModel;
             uniform mat4 uView;
             uniform mat4 uProjection;
-
+            uniform mat4 uBones[100];
 
             void main()
             {
                 vUV = uv;
-                vFragPos = vec3(uModel * vec4(position, 1.0));  
-                vNormal = mat3(transpose(inverse(uModel))) * normal;
 
-                gl_Position = uProjection * uView * uModel * vec4(position, 1.0);
+                // Detect if skinned (weights sum > 0)
+                float wsum = weights.x + weights.y + weights.z + weights.w;
+                vec4 finalPos;
+                vec3 finalNormal;
+
+                if (wsum > 0.0)
+                {
+                    // Normalize weights to avoid skinning artifacts
+                    vec4 w = weights;
+                    float sumw = w.x + w.y + w.z + w.w;
+                    if (sumw > 0.0) w /= sumw;
+
+                    // compute skinned position in *world* space: sum(weights[i] * (uBones[int(joint)] * vec4(position,1)))
+                    vec4 skinnedWorld = vec4(0.0);
+                    vec3 skinnedNormalWorld = vec3(0.0);
+
+                    for (int i = 0; i < 4; ++i)
+                    {
+                        int idx = int(joints[i]);
+                        idx = clamp(idx, 0, 99);
+                        mat4 bm = uBones[idx];
+                        float wi = (i == 0) ? w.x : (i == 1) ? w.y : (i == 2) ? w.z : w.w;
+                        skinnedWorld += (bm * vec4(position, 1.0)) * wi;
+                        skinnedNormalWorld += (mat3(bm) * normal) * wi;
+                    }
+
+                    //finalPos = skinnedWorld;
+                    finalNormal = normalize(skinnedNormalWorld);
+                }
+                else
+                {
+                    finalPos = uModel * vec4(position, 1.0);
+                    finalNormal = mat3(transpose(inverse(uModel))) * normal;
+                }
+
+                vFragPos = vec3(finalPos);
+                vNormal = finalNormal;
+
+                gl_Position = uProjection * uView * finalPos;
             }
         )";
 
@@ -83,16 +121,16 @@ namespace eng
                 FragColor = texColor * vec4(result, 1.0);
             }
         )";
-        
+
         m_defautlShaderProgram = CreateShaderProgram(vertexSource, fragmentSource);
 
         return m_defautlShaderProgram;
     }
 
-	std::shared_ptr<ShaderProgram> GraphicsAPI::CreateShaderProgram(const std::string& vertexSource, const std::string& fragmentSource)
-	{
+    std::shared_ptr<ShaderProgram> GraphicsAPI::CreateShaderProgram(const std::string &vertexSource, const std::string &fragmentSource)
+    {
         GLuint vertexShader = glCreateShader(GL_VERTEX_SHADER);
-        const char* vertexShaderCStr = vertexSource.c_str();
+        const char *vertexShaderCStr = vertexSource.c_str();
         glShaderSource(vertexShader, 1, &vertexShaderCStr, nullptr);
         glCompileShader(vertexShader);
 
@@ -107,7 +145,7 @@ namespace eng
         }
 
         GLuint fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-        const char* fragmentShaderSourceCStr = fragmentSource.c_str();
+        const char *fragmentShaderSourceCStr = fragmentSource.c_str();
         glShaderSource(fragmentShader, 1, &fragmentShaderSourceCStr, nullptr);
         glCompileShader(fragmentShader);
 
@@ -138,9 +176,9 @@ namespace eng
         glDeleteShader(fragmentShader);
 
         return std::make_shared<ShaderProgram>(shaderProgramID);
-	}
+    }
 
-    void GraphicsAPI::BindShaderProgram(ShaderProgram* shaderProgram)
+    void GraphicsAPI::BindShaderProgram(ShaderProgram *shaderProgram)
     {
         if (shaderProgram != nullptr)
         {
@@ -148,7 +186,7 @@ namespace eng
         }
     }
 
-    void GraphicsAPI::BindMaterial(Material* material)
+    void GraphicsAPI::BindMaterial(Material *material)
     {
         if (material != nullptr)
         {
@@ -156,7 +194,7 @@ namespace eng
         }
     }
 
-    GLuint GraphicsAPI::CreateVertexBuffer(const std::vector<float>& vertices)
+    GLuint GraphicsAPI::CreateVertexBuffer(const std::vector<float> &vertices)
     {
         GLuint vbo;
         glGenBuffers(1, &vbo);
@@ -166,7 +204,7 @@ namespace eng
         return vbo;
     }
 
-    GLuint GraphicsAPI::CreateIndexBuffer(const std::vector<uint32_t>& indices)
+    GLuint GraphicsAPI::CreateIndexBuffer(const std::vector<uint32_t> &indices)
     {
         GLuint ebo;
         glGenBuffers(1, &ebo);
@@ -176,7 +214,7 @@ namespace eng
         return ebo;
     }
 
-    void GraphicsAPI::BindMesh(Mesh* mesh)
+    void GraphicsAPI::BindMesh(Mesh *mesh)
     {
         if (mesh)
         {
@@ -184,7 +222,7 @@ namespace eng
         }
     }
 
-    void GraphicsAPI::DrawMesh(Mesh* mesh)
+    void GraphicsAPI::DrawMesh(Mesh *mesh)
     {
         if (mesh)
         {

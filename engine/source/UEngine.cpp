@@ -123,7 +123,7 @@ namespace eng
 			m_physicsManager.Update(deltaTime);
 			m_application->Update(deltaTime);
 
-			m_graphicsAPI.SetClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+			m_graphicsAPI.SetClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 			m_graphicsAPI.ClearBuffer();
 
 			CameraData cameraData;
@@ -155,7 +155,7 @@ namespace eng
 
 			m_inputManager.SetMousePositionChanged(false);
 
-			//_sleep(120);
+			//_sleep(0);
 
 		}
 	}

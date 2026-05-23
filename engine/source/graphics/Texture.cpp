@@ -22,6 +22,13 @@ namespace eng
 
 	void Texture::Init(int width, int height, int channels, unsigned char* data)
 	{
+
+		const char* ch = (char*)data;
+		if (strlen(ch) == 0)
+		{
+			return;
+		}
+
 		glGenTextures(1, &m_textureID);
 		glBindTexture(GL_TEXTURE_2D, m_textureID);
 

@@ -25,7 +25,6 @@ namespace eng
         m_world = std::make_unique<btDiscreteDynamicsWorld>(
             m_dispatcher.get(), m_broadphase.get(), m_solver.get(), m_collisionConfig.get()
         );
-
         m_world->setGravity(btVector3(0, -9.81f, 0));
     }
 
